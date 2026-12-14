@@ -252,7 +252,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`docs/team_decisions.md`](docs/team_decisions.md) | вклад команды и решения: кто что делал, что адаптировали для финального решения, что проверили и отклонили, почему пул по подтипу и без bi-encoder, карта экспериментов, сравнение с другими подходами |
 | [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
 | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
-| [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: протокол, результаты B0/V6 на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
+| [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: как работает, сравнение с free на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
 | [`docs/point3_retrieval.md`](docs/point3_retrieval.md), [`docs/point4_generation.md`](docs/point4_generation.md) | подробные главы пунктов 3 и 4: база знаний и поиск; черновик, отказ и контролируемая генерация (обзор всех пунктов — в [`architecture.md`](docs/architecture.md)) |
 
 ## Чекпоинты
