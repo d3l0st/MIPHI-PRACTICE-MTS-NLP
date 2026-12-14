@@ -214,7 +214,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 
 | гипотеза | результат | решение |
 |---|---|---|
-| BERT лучше LogReg на intent | 0.843 против 0.822 (dev) | **взяли BERT** |
+| BERT лучше LogReg на intent | 0.843 против 0.822 (dev) | **выбрали BERT** |
 | BERT лучше LogReg на sub-intent | 0.605 против 0.695 | оставили LogReg |
 | иерархия intent → sub-intent | 0.651 против 0.695 плоской | отклонили |
 | BERT BIO лучше правил в NER | 0.753 против 0.868 | оставили правила |
@@ -248,7 +248,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 |---|---|
 | [`docs/final_metrics.md`](docs/final_metrics.md) | короткая сводка финальных цифр для отчёта и презентации: free и controlled, задержки, демо, что оговорить |
 | [`docs/demo.md`](docs/demo.md) | демонстрация: 14 запросов, что ответила система, разбор двух промахов и слабых мест, что улучшить |
-| [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что взято у коллег, что проверено и отклонено, финальная схема, карта экспериментов, что улучшить |
+| [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что адаптировали для финального решения, что проверили и отклонили, финальная схема, карта экспериментов, что улучшить |
 | [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
 | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
 | [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: протокол, результаты B0/V6 на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
