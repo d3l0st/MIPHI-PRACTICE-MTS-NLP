@@ -4,7 +4,7 @@
 
 ## 1. Схема
 
-Два уровня. **intent** — куда направить обращение, 12 классов: `network_issue`, `billing`, `account_sim`, `roaming`, `plan_changes`, `technical_support`, `device_issue`, `iot_devices`, `security_fraud`, `insurance_warranty`, `business_enterprise`, `general_inquiry`. **sub_intent** — что именно случилось, 50 подтипов (45 рабочих, остальные слиты в `other` внутри интента при пороге 20 примеров).
+Два уровня. **intent** — куда направить обращение, 12 классов: `network_issue`, `billing`, `account_sim`, `roaming`, `plan_changes`, `technical_support`, `device_issue`, `iot_devices`, `security_fraud`, `insurance_warranty`, `business_enterprise`, `general_inquiry`. **sub_intent** — что именно случилось, 51 подтип: 50 содержательных и остаточный `other`; редкие подтипы внутри интента слиты в `other` при пороге 20 примеров.
 
 Диагностическая разметка велась по 16 классам (они же используются в EDA как карта правил); в боевую схему 12 они сводятся группировкой: `network_quality` + `data_connectivity` → `network_issue`, `billing_dispute` + `billing_inquiry` → `billing`, `account_access` + `sim_card` → `account_sim`, `plan_change` + `service_cancellation` → `plan_changes`. Определения — в [`taxonomy_12.yaml`](../data/gold/taxonomy_12.yaml), маппинги — `PARENT_MAP` и `SUB_TO_PARENT` в [`src/tmlib/lexicons.py`](../src/tmlib/lexicons.py).
 
@@ -75,7 +75,7 @@
 | `data/labeling/labeled.parquet` | 4 282 размеченных диалога: `problem_text`, `context`, `split`, `intent`, `sub_intent`, `sentiment`, `urgency`, `churn_intent`, `confidence` |
 | `data/labeling/labels/*.jsonl` | 48 батчей исходной разметки |
 | `data/gold/rubric_v3.md` | гайд разметки |
-| `data/gold/taxonomy_12.yaml` | боевая схема: 12 интентов, 50 подтипов |
+| `data/gold/taxonomy_12.yaml` | боевая схема: 12 интентов, 51 подтип |
 | `data/gold/taxonomy_16.yaml` | диагностическая схема 16 классов (для EDA) |
 | `data/gold/test_gold_v3.parquet` | тест, приведённый к схеме v3 |
 | `data/gold/adjudication_log.csv` | журнал правок теста |
