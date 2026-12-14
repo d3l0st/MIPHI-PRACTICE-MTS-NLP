@@ -248,12 +248,12 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 |---|---|
 | [`docs/final_metrics.md`](docs/final_metrics.md) | короткая сводка финальных цифр для отчёта и презентации: free и controlled, задержки, демо, что оговорить |
 | [`docs/demo.md`](docs/demo.md) | демонстрация: 14 запросов в двух режимах, что ответила система, разбор двух промахов, слабых мест и выводы |
-| [`docs/architecture.md`](docs/architecture.md) | архитектура и пайплайн: шаги, модели, решения, режимы, метрики, где что лежит |
+| [`docs/architecture.md`](docs/architecture.md) | архитектура и пайплайн: схема 0–7, все четыре пункта в одном формате (задача → устройство → что проверяли → итог → ограничения), режимы, метрики, где что лежит |
 | [`docs/team_decisions.md`](docs/team_decisions.md) | решения команды: что адаптировали для финального решения, что проверили и отклонили, почему пул по подтипу и без bi-encoder, карта экспериментов, сравнение с другими подходами |
 | [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
 | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
 | [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: протокол, результаты B0/V6 на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
-| [`docs/point3_retrieval.md`](docs/point3_retrieval.md), [`docs/point4_generation.md`](docs/point4_generation.md) | пункты 3 и 4: база знаний и поиск; черновик, отказ и контролируемая генерация — итоговая схема и сравнения |
+| [`docs/point3_retrieval.md`](docs/point3_retrieval.md), [`docs/point4_generation.md`](docs/point4_generation.md) | подробные главы пунктов 3 и 4: база знаний и поиск; черновик, отказ и контролируемая генерация (обзор всех пунктов — в [`architecture.md`](docs/architecture.md)) |
 
 ## Чекпоинты
 
