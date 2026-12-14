@@ -6,7 +6,7 @@
 
 Датасет: [`talkmap/telecom-conversation-corpus`](https://huggingface.co/datasets/talkmap/telecom-conversation-corpus) — 228 414 диалогов, 3 726 699 реплик, сентябрь–декабрь 2023, английский, синтетический.
 
-> Подробное описание архитектуры и решений — [`docs/architecture.md`](docs/architecture.md), все цифры с оговорками — [`docs/results_final.md`](docs/results_final.md), протокол разметки — [`docs/labeling_protocol.md`](docs/labeling_protocol.md).
+> Подробное описание архитектуры — [`docs/architecture.md`](docs/architecture.md), решения команды — [`docs/team_decisions.md`](docs/team_decisions.md), все цифры с оговорками — [`docs/results_final.md`](docs/results_final.md), протокол разметки — [`docs/labeling_protocol.md`](docs/labeling_protocol.md).
 
 ## Результаты
 
@@ -166,7 +166,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | путь | за что отвечает | подробнее |
 |---|---|---|
 | [`notebooks/`](notebooks/) | сценарии запуска: обучение, демо, полный прогон, Streamlit | таблица ниже |
-| [`experiments/`](experiments/) | 15 исполненных ноутбуков: EDA и обзор данных, 11 гипотез и сравнений, замер финальной схемы, полный прогон | [Что проверяли](#что-проверяли), карта экспериментов в [`docs/architecture.md`](docs/architecture.md) |
+| [`experiments/`](experiments/) | 15 исполненных ноутбуков: EDA и обзор данных, 11 гипотез и сравнений, замер финальной схемы, полный прогон | [Что проверяли](#что-проверяли), карта экспериментов в [`docs/team_decisions.md`](docs/team_decisions.md) |
 | [`pipeline.py`](pipeline.py) | `TicketTriage`: классификация → статьи подтипа → черновик/отказ; используется `app.py` | [`docs/architecture.md`](docs/architecture.md) |
 | [`ner_rules.py`](ner_rules.py) | извлечение сущностей правилами, без зависимостей | [`docs/results_final.md`](docs/results_final.md), пункт 2 |
 | [`app.py`](app.py) | Streamlit-интерфейс; режим задаётся `TELECOM_GENERATION_MODE` (`free`/`controlled`) | [`docs/controlled_rag.md`](docs/controlled_rag.md) |
@@ -178,7 +178,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`data/gold/`](data/gold/) | таксономия, рубрикаторы, NER-gold, журнал правок | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
 | [`data/labeling/`](data/labeling/) | пул и батчи для разметки | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
 | [`src/tmlib/`](src/tmlib/) | исследовательский код: сборка корпуса, разметка, правила | — |
-| [`docs/`](docs/) | архитектура, результаты, пайплайн, пункты 3–4, демо, разметка, controlled | [Документация](#документация) |
+| [`docs/`](docs/) | архитектура, решения команды, результаты, пункты 3–4, демо, разметка, controlled | [Документация](#документация) |
 | [`dist/final_data/`](dist/final_data/) | один пакет для Kaggle: данные, модули, ноутбуки 10/11/12/15 | [Демонстрация](#демонстрация) |
 
 Ноутбуки:
@@ -226,7 +226,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | второй подтип в пуле поднимает сквозной результат | Hit@3 0.596 → 0.716, но верных черновиков 165 → 158 (top2) и 170 (lowconf); lowconf +1.4 п.п. в пределах шума | оставили один подтип |
 | контролируемая генерация (Qwen3.5-4B, `step_ids`) лучше free | 134 против 150 верных черновиков; на демо 10/14 против 12/14; p50 2.49 против 5.28 с, точность среди ответов 73% против 70% | влили как опциональный режим, default — free |
 
-Разбор с цифрами — [`docs/architecture.md`](docs/architecture.md).
+Разбор с цифрами — [`docs/team_decisions.md`](docs/team_decisions.md).
 
 ## Ограничения
 
@@ -248,12 +248,12 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 |---|---|
 | [`docs/final_metrics.md`](docs/final_metrics.md) | короткая сводка финальных цифр для отчёта и презентации: free и controlled, задержки, демо, что оговорить |
 | [`docs/demo.md`](docs/demo.md) | демонстрация: 14 запросов в двух режимах, что ответила система, разбор двух промахов, слабых мест и выводы |
-| [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что адаптировали для финального решения, что проверили и отклонили, финальная схема, карта экспериментов, сравнение с другими подходами |
+| [`docs/architecture.md`](docs/architecture.md) | архитектура и пайплайн: шаги, модели, решения, режимы, метрики, где что лежит |
+| [`docs/team_decisions.md`](docs/team_decisions.md) | решения команды: что адаптировали для финального решения, что проверили и отклонили, почему пул по подтипу и без bi-encoder, карта экспериментов, сравнение с другими подходами |
 | [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
 | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
 | [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: протокол, результаты B0/V6 на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
 | [`docs/point3_retrieval.md`](docs/point3_retrieval.md), [`docs/point4_generation.md`](docs/point4_generation.md) | пункты 3 и 4: база знаний и поиск; черновик, отказ и контролируемая генерация — итоговая схема и сравнения |
-| [`docs/pipeline.md`](docs/pipeline.md) | сквозной пайплайн: шаги, решения, режимы, метрики |
 
 ## Чекпоинты
 
