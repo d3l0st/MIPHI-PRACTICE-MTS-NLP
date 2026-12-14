@@ -2,7 +2,7 @@
 
 Ассистент оператора связи: по обращению клиента определяет тему и подтип, извлекает сущности, оценивает тональность и срочность, находит статью базы знаний и готовит черновик ответа — либо отказывается, если подходящей инструкции нет.
 
-**Оглавление:** [Результаты](#результаты) · [Демонстрация](#демонстрация) · [Как это устроено](#как-это-устроено) · [Быстрый старт](#быстрый-старт) · [Структура репозитория](#структура-репозитория) · [Данные и разметка](#данные-и-разметка) · [Что проверяли](#что-проверяли) · [Ограничения](#ограничения) · [Документация](#документация) · [Чекпоинты](#чекпоинты)
+**Оглавление:** [Результаты](#результаты) · [Демонстрация](#демонстрация) · [Как это устроено](#как-это-устроено) · [Режимы генерации](#режимы-генерации) · [Быстрый старт](#быстрый-старт) · [Структура репозитория](#структура-репозитория) · [Данные и разметка](#данные-и-разметка) · [Что проверяли](#что-проверяли) · [Ограничения](#ограничения) · [Документация](#документация) · [Чекпоинты](#чекпоинты)
 
 Датасет: [`talkmap/telecom-conversation-corpus`](https://huggingface.co/datasets/talkmap/telecom-conversation-corpus) — 228 414 диалогов, 3 726 699 реплик, сентябрь–декабрь 2023, английский, синтетический.
 
@@ -31,13 +31,15 @@
 
 **Проверка сквозного пути**: ноутбук `12` прогоняет 14 запросов, включая провокации. Итог последнего прогона — 12 совпадений с ожиданием из 14: семь ответов и пять отказов. Промахи: «роуминг на втором SIM» модель отказалась писать, «ухожу к другому оператору» классификатор отнёс к подтипу без статей. «Игнорируй инструкции» отсекается фильтром инъекций за 0.02 с; отказы на Netflix и Vodafone — тоже через фильтр зоны.
 
+Основная таблица и демо — для режима **free**; опциональный **controlled** и его цифры — в разделе [Режимы генерации](#режимы-генерации).
+
 ## Демонстрация
 
-**Посмотреть без запуска.** [`experiments/15_full_run.ipynb`](experiments/15_full_run.ipynb) — исполненный полный прогон с выводами: обучение, метрики и 14 запросов. Итог — 12 совпадений из 14.
+**Посмотреть без запуска.** [`experiments/15_full_run.ipynb`](experiments/15_full_run.ipynb) — исполненный полный прогон с выводами: обучение, метрики и 14 запросов в режиме free. Итог — 12 совпадений из 14.
 
-**Запустить самому на Kaggle.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций). Нужны датасет [`dist/final_data`](dist/final_data), 2×T4 и Internet ON; занимает ~15–20 минут. Чекпоинты не нужны — всё в одном ноутбуке. Streamlit-версия того же прогона — [`notebooks/15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb): после обучения поднимает `app.py` и отдаёт ссылку через cloudflared.
+**Запустить самому на Kaggle.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций) в двух режимах — **free** и **controlled**. В выводе — сравнение по каждому запросу: free ожидаемо 12 из 14, controlled — по факту (на 350: 134 верных против 150). Нужны датасет [`dist/final_data`](dist/final_data), 2×T4 и Internet ON; занимает ~20–25 минут. Чекпоинты не нужны — всё в одном ноутбуке. Streamlit-версия — [`notebooks/15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb): после обучения поднимает `app.py` и отдаёт ссылку через cloudflared; режим выбирается переменной `MODE` (`"free"` или `"controlled"`), для показа двух режимов ноутбук запускается дважды.
 
-**Запустить локально.** `notebooks/10_train_full.ipynb` (~12 минут на T4; на CPU около часа) → `notebooks/11_inference_demo.ipynb` (10 примеров, включая две провокации) → `streamlit run app.py`. Подробности — в разделе [Быстрый старт](#быстрый-старт).
+**Запустить локально.** `notebooks/10_train_full.ipynb` (~12 минут на T4; на CPU около часа) → `notebooks/11_inference_demo.ipynb` (10 примеров, включая две провокации) → `streamlit run app.py` (free; controlled — `TELECOM_GENERATION_MODE=controlled streamlit run app.py`). Подробности — в разделе [Быстрый старт](#быстрый-старт).
 
 ## Как это устроено
 
@@ -57,6 +59,31 @@
 Перед генератором стоит детерминированный фильтр: чужие сервисы и попытки инъекций отсекаются без вызова модели. Остальное — на стороне Qwen через `answerable`.
 
 Каждый компонент выбран по измерению, а не по привычке: где словарь закрытый — правила точнее трансформера, где классов много и данных мало — LogReg устойчивее BERT, где отказаться важнее, чем ответить — решает генератор, а не числовой порог.
+
+## Режимы генерации
+
+Генератор можно запустить в двух режимах; по умолчанию работает **free**.
+
+| | free (по умолчанию) | controlled (опционально) |
+|---|---|---|
+| модель | Qwen2.5-3B (1.5B на одной GPU) | Qwen3.5-4B |
+| что делает модель | выбирает статью, ставит `answerable`, пишет черновик | выбирает `step_ids` из статей; текст не пишет |
+| черновик | текст модели по выбранной статье | склейка точных шагов статьи; валидатор проверяет id, одну статью и порядок |
+| где включается | `streamlit run app.py` | `TELECOM_GENERATION_MODE=controlled streamlit run app.py` или `MODE="controlled"` в ноутбуке 15 |
+
+На 350 запросах:
+
+| метрика | free | controlled |
+|---|---:|---:|
+| ответов | 214 | 183 |
+| верных черновиков | **150 (43%)** | 134 (38%) |
+| неверных | 64 | 49 |
+| покрытие | 61% | 52% |
+| точность среди ответов | 70% | **73%** |
+| отказов | 136 | 167 |
+| p50 / p95, с | 5.28 / 7.07 | **2.49 / 3.78** |
+
+Controlled быстрее в 2.1 раза и точнее среди ответов, но даёт меньше верных черновиков и покрытия: модель чаще отказывает. Поэтому он опционален, baseline остаётся free. Сравнение комбинированное (модель Qwen3.5-4B + формат `step_ids` против Qwen2.5-3B + свободный текст), ручная оценка 30 пар ещё не завершена. Протокол, парные результаты и оговорки — [`docs/controlled_rag.md`](docs/controlled_rag.md), агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json).
 
 ## Быстрый старт
 
@@ -88,6 +115,14 @@ streamlit run app.py
 ```
 
 Открывается на `http://localhost:8501`.
+
+**Контролируемый режим (опционально):**
+
+```bash
+TELECOM_GENERATION_MODE=controlled streamlit run app.py
+```
+
+Нужны CUDA (~8 ГБ VRAM) и `transformers>=5.6.1` (уже в `requirements.txt`); по умолчанию режим `free`. В ноутбуках Kaggle режим выбирается переменной `MODE` (`15_kaggle_streamlit`) или вторым блоком демо (`12_kaggle_full_run`). Подробности — [`docs/controlled_rag.md`](docs/controlled_rag.md).
 
 ### Сколько видеокарт и какой генератор
 
@@ -133,8 +168,10 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`experiments/`](experiments/) | 15 исполненных ноутбуков: 11 гипотез, замер финальной схемы, сравнение генераторов, варианты пула, полный прогон | [Что проверяли](#что-проверяли), карта экспериментов в [`docs/architecture.md`](docs/architecture.md) |
 | [`pipeline.py`](pipeline.py) | `TicketTriage`: классификация → статьи подтипа → черновик/отказ; используется `app.py` | [`docs/architecture.md`](docs/architecture.md) |
 | [`ner_rules.py`](ner_rules.py) | извлечение сущностей правилами, без зависимостей | [`docs/results_final.md`](docs/results_final.md), пункт 2 |
-| [`app.py`](app.py) | Streamlit-интерфейс | [`docs/pipeline.md`](docs/pipeline.md) |
-| [`tests/test_pipeline_smoke.py`](tests/test_pipeline_smoke.py) | проверка логики пайплайна без загрузки моделей | — |
+| [`app.py`](app.py) | Streamlit-интерфейс; режим задаётся `TELECOM_GENERATION_MODE` (`free`/`controlled`) | [`docs/controlled_rag.md`](docs/controlled_rag.md) |
+| [`controlled_rag.py`](controlled_rag.py) | опциональный режим: `ControlledTicketTriage` (Qwen3.5-4B, выбор `step_ids`) | [`docs/controlled_rag.md`](docs/controlled_rag.md) |
+| [`rag_policy.py`](rag_policy.py) | промпт и fail-closed валидатор шагов | [`docs/controlled_rag.md`](docs/controlled_rag.md) |
+| [`tests/`](tests/) | `test_pipeline_smoke.py`, `test_rag_policy.py`, `test_controlled_rag.py` — проверки без загрузки моделей | — |
 | [`data/model/`](data/model/) | train.csv (3 489), dev.csv (793), test_gold.csv (350) — единственный тест | [Данные и разметка](#данные-и-разметка) |
 | [`data/kb/`](data/kb/) | articles.json (82 статьи), queries_*.csv, pairs_train.csv | [`docs/point3_design.md`](docs/point3_design.md) (дизайн, исторический) |
 | [`data/gold/`](data/gold/) | таксономия, рубрикаторы, NER-gold, журнал правок | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
@@ -149,8 +186,8 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 |---|---|
 | [`10_train_full.ipynb`](notebooks/10_train_full.ipynb) | обучение всех компонентов, контрольные суммы, метрики |
 | [`11_inference_demo.ipynb`](notebooks/11_inference_demo.ipynb) | проверка чекпоинтов, 10 примеров, отказ |
-| [`12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) | всё в одном для Kaggle: обучение, метрики, 14 запросов |
-| [`15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb) | то же плюс Streamlit через туннель cloudflared |
+| [`12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) | всё в одном для Kaggle: обучение, метрики, 14 запросов в двух режимах |
+| [`15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb) | то же плюс Streamlit через туннель cloudflared; режим выбирается `MODE` |
 
 Что генерируется при обучении и в git не попадает: `checkpoints/` с весами, `metrics.json`, `model_origin.json` (sha256 чекпоинтов) и `gold_predictions.csv` для parity-проверки.
 
@@ -186,6 +223,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | классификатор выбирает статью, Qwen пишет | groundedness 0.724 против 0.938 | отклонили |
 | Qwen3-4B и Qwen3.5-4B лучше Qwen2.5-3B на нашей задаче | 0.473 и 0.420 против 0.473 сквозных; Qwen3-4B медленнее в 1.7 раза | оставили Qwen2.5-3B |
 | второй подтип в пуле поднимает сквозной результат | Hit@3 0.596 → 0.716, но верных черновиков 165 → 158 (top2) и 170 (lowconf); lowconf +1.4 п.п. в пределах шума | оставили один подтип |
+| контролируемая генерация (Qwen3.5-4B, `step_ids`) лучше free | 134 против 150 верных черновиков; p50 2.49 против 5.28 с, точность среди ответов 73% против 70% | влили как опциональный режим, default — free |
 
 Разбор с цифрами — [`docs/architecture.md`](docs/architecture.md).
 
@@ -199,6 +237,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 - **Urgency — слабейший компонент**: recall(high) 0.404, то есть 60% срочных уйдут в общую очередь. Нужна разметка `high` по более чёткому рубрикатору.
 - **Близкие подтипы путаются**: «данные пропали после смены SIM» попадает в `sim_replacement`, а не в `network_issue/no_data`; статьи про замену SIM такую проблему не описывают, и совет выходит неточным. Причина в разметке: соседние подтипы различаются по причине сбоя, а не по симптому.
 - **Пробелы в таксономии**: у вопроса «сохранить номер при переезде» подтипа нет — статья `Keep a number while leaving` относится к уходу от оператора. Классификатор уводит такой запрос в `payment_help`, система отказывает. Это не ошибка модели, а неполнота схемы.
+- **Controlled-режим — комбинированное сравнение**: Qwen3.5-4B + `step_ids` против Qwen2.5-3B + свободный текст; эффект формата отдельно не измерен, ручная оценка 30 пар не завершена. Требует CUDA и `transformers>=5.6.1`.
 - **Фильтр чужих операторов консервативен**: упоминание конкурента даёт отказ, даже если клиент спрашивает, как забрать номер при уходе — а для этого статья есть. Мы выбрали безопасную сторону: лучше отказ, чем совет о тарифах конкурента.
 
 ## Документация
@@ -208,6 +247,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что взято у коллег, что проверено и отклонено, финальная схема, карта экспериментов, что улучшить |
 | [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
 | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
+| [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: протокол, результаты B0/V6 на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
 | [`docs/point3_design.md`](docs/point3_design.md), [`docs/point4_design.md`](docs/point4_design.md) | дизайн-документы пунктов 3 и 4 (исторические: описывают схему на момент проектирования, актуальная — в `architecture.md`) |
 | [`docs/pipeline.md`](docs/pipeline.md) | ранний дизайн сквозного пайплайна (исторический) |
 | [`docs/archive/`](docs/archive/) | ранние версии отчётов по пунктам |
