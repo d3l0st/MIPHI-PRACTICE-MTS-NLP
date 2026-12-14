@@ -53,4 +53,4 @@ Controlled быстрее в **2.1 раза** и точнее среди отв�
 - **Основные метрики и сквозной результат:** [`results_final.md`](results_final.md), [`../README.md`](../README.md); ноутбуки — `experiments/12_eval_final.ipynb` (замер на 350), `experiments/13_generator_comparison.ipynb`, `experiments/14_pool_variants.ipynb`.
 - **Controlled-режим:** [`controlled_rag.md`](controlled_rag.md) и агрегаты [`controlled_rag_test.json`](controlled_rag_test.json); воспроизведение — `controlled_rag.py`, `rag_policy.py`, `notebooks/12_kaggle_full_run.ipynb`, `notebooks/15_kaggle_streamlit.ipynb`.
 - **Демо 14 запросов:** `notebooks/12_kaggle_full_run.ipynb`; исполненный прогон — `experiments/15_full_run.ipynb`.
-- **Исторические эксперименты:** `experiments/01…11`; карта — [`architecture.md`](architecture.md).
+- **Эксперименты:** `experiments/01…15`; карта — [`architecture.md`](architecture.md).

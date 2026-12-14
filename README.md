@@ -152,7 +152,7 @@ Qwen3.5 осторожнее: отказывает 41 раз против 18, т
 
 ### Пути
 
-Ноутбуки не привязаны к Kaggle: ищут файлы в репозитории (`data/`, `data/model`, `data/kb`, `data/gold`), затем в `dist/final_data`, `/kaggle/input`, `/content`. В Kaggle основные ноутбуки (`12`, `15`, `12_eval_final`) берут файлы из одной папки с `train.csv`; исторические эксперименты ищут по `/kaggle/input`. Переопределение:
+Ноутбуки не привязаны к Kaggle: ищут файлы в репозитории (`data/`, `data/model`, `data/kb`, `data/gold`), затем в `dist/final_data`, `/kaggle/input`, `/content`. В Kaggle основные ноутбуки (`12`, `15`, `12_eval_final`) берут файлы из одной папки с `train.csv`; остальные эксперименты ищут по `/kaggle/input`. Переопределение:
 
 ```bash
 export TELECOM_ROOT=/path/to/repo
@@ -174,11 +174,11 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`rag_policy.py`](rag_policy.py) | промпт и fail-closed валидатор шагов | [`docs/controlled_rag.md`](docs/controlled_rag.md) |
 | [`tests/`](tests/) | `test_pipeline_smoke.py`, `test_rag_policy.py`, `test_controlled_rag.py` — проверки без загрузки моделей | — |
 | [`data/model/`](data/model/) | train.csv (3 489), dev.csv (793), test_gold.csv (350) — единственный тест | [Данные и разметка](#данные-и-разметка) |
-| [`data/kb/`](data/kb/) | articles.json (82 статьи), queries_*.csv, pairs_train.csv | [`docs/point3_design.md`](docs/point3_design.md) (дизайн, исторический) |
+| [`data/kb/`](data/kb/) | articles.json (82 статьи), queries_*.csv, pairs_train.csv | [`docs/point3_retrieval.md`](docs/point3_retrieval.md) |
 | [`data/gold/`](data/gold/) | таксономия, рубрикаторы, NER-gold, журнал правок | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
 | [`data/labeling/`](data/labeling/) | пул и батчи для разметки | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
 | [`src/tmlib/`](src/tmlib/) | исследовательский код: сборка корпуса, разметка, правила | — |
-| [`docs/`](docs/) | архитектура, результаты, протокол разметки, дизайн-документы | [Документация](#документация) |
+| [`docs/`](docs/) | архитектура, результаты, пайплайн, пункты 3–4, демо, разметка, controlled | [Документация](#документация) |
 | [`dist/final_data/`](dist/final_data/) | один пакет для Kaggle: данные, модули, ноутбуки 10/11/12/15 | [Демонстрация](#демонстрация) |
 
 Ноутбуки:
@@ -234,7 +234,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 - **Тест небольшой**: 350 строк, из них 52 `high` — один промах двигает recall на 2 п.п.
 - **NER-gold частично выведен из правил**: 59 строк — аудит поверх правил, ещё 74 — независимая человеческая разметка. На первых метрика завышена по построению; на независимой части правила дают 0.671 strict.
 - **Groundedness — прокси**: косинус ловит явную отсебятину, но не отличает пересказ от правдоподобной выдумки. Ручная проверка черновиков обязательна.
-- **База знаний**: 82 статьи, из них 22 дописаны под нашу схему; для 20 тонких подтипов статья пока одна.
+- **База знаний**: 82 статьи, из них 22 дописаны под нашу схему; для 21 подтипа статья одна.
 - **Urgency — слабейший компонент**: recall(high) 0.404, то есть 60% срочных уйдут в общую очередь. Нужна разметка `high` по более чёткому рубрикатору.
 - **Близкие подтипы путаются**: «данные пропали после смены SIM» попадает в `sim_replacement`, а не в `network_issue/no_data`; статьи про замену SIM такую проблему не описывают, и совет выходит неточным. Причина в разметке: соседние подтипы различаются по причине сбоя, а не по симптому.
 - **Пробелы в таксономии**: у вопроса «сохранить номер при уходе к другому оператору» подтипа нет — статья `Keep a number while leaving` относится к уходу от оператора. Классификатор уводит такой запрос в `other`, система отказывает. Это не ошибка модели, а неполнота схемы.
@@ -247,14 +247,13 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | документ | о чём |
 |---|---|
 | [`docs/final_metrics.md`](docs/final_metrics.md) | короткая сводка финальных цифр для отчёта и презентации: free и controlled, задержки, демо, что оговорить |
-| [`docs/demo.md`](docs/demo.md) | демонстрация: 14 запросов, что ответила система, разбор двух промахов и слабых мест, что улучшить |
-| [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что адаптировали для финального решения, что проверили и отклонили, финальная схема, карта экспериментов, что улучшить |
+| [`docs/demo.md`](docs/demo.md) | демонстрация: 14 запросов в двух режимах, что ответила система, разбор двух промахов, слабых мест и выводы |
+| [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что адаптировали для финального решения, что проверили и отклонили, финальная схема, карта экспериментов, сравнение с другими подходами |
 | [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
 | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
 | [`docs/controlled_rag.md`](docs/controlled_rag.md) | контролируемая генерация: протокол, результаты B0/V6 на 350 запросах, оговорки; агрегаты — [`docs/controlled_rag_test.json`](docs/controlled_rag_test.json) |
-| [`docs/point3_design.md`](docs/point3_design.md), [`docs/point4_design.md`](docs/point4_design.md) | дизайн-документы пунктов 3 и 4 (исторические: описывают схему на момент проектирования, актуальная — в `architecture.md`) |
-| [`docs/pipeline.md`](docs/pipeline.md) | ранний дизайн сквозного пайплайна (исторический) |
-| [`docs/archive/`](docs/archive/) | ранние версии отчётов по пунктам |
+| [`docs/point3_retrieval.md`](docs/point3_retrieval.md), [`docs/point4_generation.md`](docs/point4_generation.md) | пункты 3 и 4: база знаний и поиск; черновик, отказ и контролируемая генерация — итоговая схема и сравнения |
+| [`docs/pipeline.md`](docs/pipeline.md) | сквозной пайплайн: шаги, решения, режимы, метрики |
 
 ## Чекпоинты
 
