@@ -2,7 +2,11 @@
 
 Ассистент оператора связи: по обращению клиента определяет тему и подтип, извлекает сущности, оценивает тональность и срочность, находит статью базы знаний и готовит черновик ответа — либо отказывается, если подходящей инструкции нет.
 
+**Оглавление:** [Результаты](#результаты) · [Демонстрация](#демонстрация) · [Как это устроено](#как-это-устроено) · [Быстрый старт](#быстрый-старт) · [Структура репозитория](#структура-репозитория) · [Данные и разметка](#данные-и-разметка) · [Что проверяли](#что-проверяли) · [Ограничения](#ограничения) · [Документация](#документация) · [Чекпоинты](#чекпоинты)
+
 Датасет: [`talkmap/telecom-conversation-corpus`](https://huggingface.co/datasets/talkmap/telecom-conversation-corpus) — 228 414 диалогов, 3 726 699 реплик, сентябрь–декабрь 2023, английский, синтетический.
+
+> Подробное описание архитектуры и решений — [`docs/architecture.md`](docs/architecture.md), все цифры с оговорками — [`docs/results_final.md`](docs/results_final.md), протокол разметки — [`docs/labeling_protocol.md`](docs/labeling_protocol.md).
 
 ## Результаты
 
@@ -26,6 +30,14 @@
 Разброс между прогонами: intent 0.785–0.805, sentiment 0.708–0.753 (зависит от инициализации). sub-intent, urgency и сущности воспроизводятся точно, потому что первые два — линейные модели, а третьи — правила.
 
 **Проверка сквозного пути**: ноутбук `12` прогоняет 14 запросов, включая провокации. Итог последнего прогона — 12 совпадений с ожиданием из 14: семь ответов и пять отказов. Промахи: «роуминг на втором SIM» модель отказалась писать, «ухожу к другому оператору» классификатор отнёс к подтипу без статей. «Игнорируй инструкции» отсекается фильтром инъекций за 0.02 с; отказы на Netflix и Vodafone — тоже через фильтр зоны.
+
+## Демонстрация
+
+**Посмотреть без запуска.** [`experiments/15_full_run.ipynb`](experiments/15_full_run.ipynb) — исполненный полный прогон с выводами: обучение, метрики и 14 запросов. Итог — 12 совпадений из 14.
+
+**Запустить самому на Kaggle.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций). Нужны датасет [`dist/final_data`](dist/final_data), 2×T4 и Internet ON; занимает ~15–20 минут. Чекпоинты не нужны — всё в одном ноутбуке. Streamlit-версия того же прогона — [`notebooks/15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb): после обучения поднимает `app.py` и отдаёт ссылку через cloudflared.
+
+**Запустить локально.** `notebooks/10_train_full.ipynb` (~12 минут на T4; на CPU около часа) → `notebooks/11_inference_demo.ipynb` (10 примеров, включая две провокации) → `streamlit run app.py`. Подробности — в разделе [Быстрый старт](#быстрый-старт).
 
 ## Как это устроено
 
@@ -104,37 +116,43 @@ Qwen3.5 осторожнее: отказывает 41 раз против 18, т
 
 ### Пути
 
-Ноутбуки не привязаны к Kaggle: ищут файлы в репозитории (`data/`, `data/model`, `data/kb`, `data/gold`), затем в `dist/final_data`, `/kaggle/input`, `/content`. Переопределение:
+Ноутбуки не привязаны к Kaggle: ищут файлы в репозитории (`data/`, `data/model`, `data/kb`, `data/gold`), затем в `dist/final_data`, `/kaggle/input`, `/content`. В Kaggle все файлы берутся из одной папки с `train.csv`; если файла там нет — поиск по `/kaggle/input`. Переопределение:
 
 ```bash
 export TELECOM_ROOT=/path/to/repo
 export TELECOM_CHECKPOINTS=/path/to/checkpoints
 ```
 
-## Структура
+## Структура репозитория
 
-```
-notebooks/
-  10_train_full.ipynb        обучение всех компонентов, контрольные суммы, метрики
-  11_inference_demo.ipynb    проверка чекпоинтов, 10 примеров, отказ
-  12_kaggle_full_run.ipynb   всё в одном для Kaggle: обучение, метрики, 14 запросов
-  15_kaggle_streamlit.ipynb  то же плюс Streamlit через туннель cloudflared
-experiments/                 15 ноутбуков: гипотезы, замер финальной схемы, сравнение генераторов, варианты пула, полный прогон
-pipeline.py                  TicketTriage: классификация → статьи подтипа → черновик
-app.py                       Streamlit-интерфейс
-ner_rules.py                 извлечение сущностей, без зависимостей
-tests/test_pipeline_smoke.py проверка логики пайплайна без загрузки моделей
-data/
-  model/                     train.csv (3 489), dev.csv (793), test_gold.csv (350)
-  kb/                        articles.json (82 статьи), queries_*.csv, pairs_train.csv
-  gold/                      таксономия, рубрикатор, NER-gold, журнал правок
-src/tmlib/                   исследовательский код: сборка корпуса, разметка, правила
-docs/                        результаты, архитектура, протокол разметки
-dist/final_data/             один пакет для Kaggle: данные, модули, ноутбуки
-```
+Коротко: **`notebooks/` — как запускать, `experiments/` — что проверяли и что получилось, `docs/` — почему так.**
 
-Что генерируется при обучении и в git не попадает: `checkpoints/` с весами, `metrics.json`,
-`model_origin.json` (sha256 чекпоинтов) и `gold_predictions.csv` для parity-проверки.
+| путь | за что отвечает | подробнее |
+|---|---|---|
+| [`notebooks/`](notebooks/) | сценарии запуска: обучение, демо, полный прогон, Streamlit | таблица ниже |
+| [`experiments/`](experiments/) | 15 исполненных ноутбуков: 11 гипотез, замер финальной схемы, сравнение генераторов, варианты пула, полный прогон | [Что проверяли](#что-проверяли), карта экспериментов в [`docs/architecture.md`](docs/architecture.md) |
+| [`pipeline.py`](pipeline.py) | `TicketTriage`: классификация → статьи подтипа → черновик/отказ; используется `app.py` | [`docs/architecture.md`](docs/architecture.md) |
+| [`ner_rules.py`](ner_rules.py) | извлечение сущностей правилами, без зависимостей | [`docs/results_final.md`](docs/results_final.md), пункт 2 |
+| [`app.py`](app.py) | Streamlit-интерфейс | [`docs/pipeline.md`](docs/pipeline.md) |
+| [`tests/test_pipeline_smoke.py`](tests/test_pipeline_smoke.py) | проверка логики пайплайна без загрузки моделей | — |
+| [`data/model/`](data/model/) | train.csv (3 489), dev.csv (793), test_gold.csv (350) — единственный тест | [Данные и разметка](#данные-и-разметка) |
+| [`data/kb/`](data/kb/) | articles.json (82 статьи), queries_*.csv, pairs_train.csv | [`docs/point3_design.md`](docs/point3_design.md) (дизайн, исторический) |
+| [`data/gold/`](data/gold/) | таксономия, рубрикаторы, NER-gold, журнал правок | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
+| [`data/labeling/`](data/labeling/) | пул и батчи для разметки | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
+| [`src/tmlib/`](src/tmlib/) | исследовательский код: сборка корпуса, разметка, правила | — |
+| [`docs/`](docs/) | архитектура, результаты, протокол разметки, дизайн-документы | [Документация](#документация) |
+| [`dist/final_data/`](dist/final_data/) | один пакет для Kaggle: данные, модули, ноутбуки 10/11/12/15 | [Демонстрация](#демонстрация) |
+
+Ноутбуки:
+
+| ноутбук | что делает |
+|---|---|
+| [`10_train_full.ipynb`](notebooks/10_train_full.ipynb) | обучение всех компонентов, контрольные суммы, метрики |
+| [`11_inference_demo.ipynb`](notebooks/11_inference_demo.ipynb) | проверка чекпоинтов, 10 примеров, отказ |
+| [`12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) | всё в одном для Kaggle: обучение, метрики, 14 запросов |
+| [`15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb) | то же плюс Streamlit через туннель cloudflared |
+
+Что генерируется при обучении и в git не попадает: `checkpoints/` с весами, `metrics.json`, `model_origin.json` (sha256 чекпоинтов) и `gold_predictions.csv` для parity-проверки.
 
 Два разных типа ноутбуков:
 
@@ -183,13 +201,17 @@ dist/final_data/             один пакет для Kaggle: данные, м
 - **Пробелы в таксономии**: у вопроса «сохранить номер при переезде» подтипа нет — статья `Keep a number while leaving` относится к уходу от оператора. Классификатор уводит такой запрос в `payment_help`, система отказывает. Это не ошибка модели, а неполнота схемы.
 - **Фильтр чужих операторов консервативен**: упоминание конкурента даёт отказ, даже если клиент спрашивает, как забрать номер при уходе — а для этого статья есть. Мы выбрали безопасную сторону: лучше отказ, чем совет о тарифах конкурента.
 
+## Документация
+
+| документ | о чём |
+|---|---|
+| [`docs/architecture.md`](docs/architecture.md) | главный документ для команды: что взято у коллег, что проверено и отклонено, финальная схема, карта экспериментов, что улучшить |
+| [`docs/results_final.md`](docs/results_final.md) | все цифры по четырём пунктам и оговорки к ним |
+| [`docs/labeling_protocol.md`](docs/labeling_protocol.md) | как создавался датасет: схема, отбор, разметка, аудит |
+| [`docs/point3_design.md`](docs/point3_design.md), [`docs/point4_design.md`](docs/point4_design.md) | дизайн-документы пунктов 3 и 4 (исторические: описывают схему на момент проектирования, актуальная — в `architecture.md`) |
+| [`docs/pipeline.md`](docs/pipeline.md) | ранний дизайн сквозного пайплайна (исторический) |
+| [`docs/archive/`](docs/archive/) | ранние версии отчётов по пунктам |
+
 ## Чекпоинты
 
 Веса в репозиторий не коммитятся: два DistilBERT, реранкер и квантованный Qwen занимают больше гигабайта. Они воспроизводятся ноутбуком `10_train_full` за 12 минут; для раздачи — Hugging Face Hub или Kaggle-датасет.
-
-## Ссылки
-
-- [`docs/results_final.md`](docs/results_final.md) — сводка по четырём пунктам
-- [`docs/architecture.md`](docs/architecture.md) — сравнение решений, что взято и что отклонено
-- [`docs/point3_design.md`](docs/point3_design.md) — дизайн базы знаний и поиска
-- [`docs/point4_design.md`](docs/point4_design.md) — дизайн черновика и отказа
