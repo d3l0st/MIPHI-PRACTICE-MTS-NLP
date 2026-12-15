@@ -8,6 +8,7 @@
 |---|---|---|
 | Готовые веса | [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice) | запустить демо без обучения |
 | Датасет для Kaggle | [final-data](https://www.kaggle.com/datasets/ekrusakov/final-data) | код, данные и ноутбуки для Kaggle |
+| Презентация | [Telecom_Triage_MIFI_video_6min.pptx](presentation/Telecom_Triage_MIFI_video_6min.pptx) | слайды для видео 5–7 минут |
 | Демо без обучения | [notebooks/kaggle_demo.ipynb](notebooks/kaggle_demo.ipynb) | проверить любой запрос через `pipeline.py` |
 | Обучение с нуля | [notebooks/12_kaggle_full_run.ipynb](notebooks/12_kaggle_full_run.ipynb) | заново обучить компоненты и повторить замер (2×T4, ~20–25 минут) |
 | Исполненный прогон | [experiments/15_full_run.ipynb](experiments/15_full_run.ipynb) | посмотреть результаты обучения и 14 запросов без запуска |
@@ -191,6 +192,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`data/labeling/`](data/labeling/) | пул и батчи для разметки | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
 | [`src/tmlib/`](src/tmlib/) | исследовательский код: сборка корпуса, разметка, правила | — |
 | [`docs/`](docs/) | архитектура, решения команды, результаты, пункты 3–4, демо, разметка, controlled | [Документация](#документация) |
+| [`presentation/`](presentation/) | слайды для видео 5–7 минут | [Быстрые ссылки](#быстрые-ссылки) |
 | [`dist/final_data/`](dist/final_data/) | один пакет для Kaggle: данные, модули, ноутбуки 10/11/12/15, requirements | [Демонстрация](#демонстрация) |
 
 Ноутбуки:
