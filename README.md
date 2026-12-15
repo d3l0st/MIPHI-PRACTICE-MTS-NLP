@@ -8,7 +8,7 @@
 |---|---|---|
 | Готовые веса | [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice) | запустить демо без обучения |
 | Датасет для Kaggle | [final-data](https://www.kaggle.com/datasets/ekrusakov/final-data) | код, данные и ноутбуки для Kaggle |
-| Презентация | [Telecom_Triage_MIFI_video_6min.pptx](presentation/Telecom_Triage_MIFI_video_6min.pptx) | слайды для видео 5–7 минут |
+| Презентация | [Presentation_TEAM44.pptx](presentation/Presentation_TEAM44.pptx) | слайды для видео 5–7 минут |
 | Демо без обучения | [notebooks/kaggle_demo.ipynb](notebooks/kaggle_demo.ipynb) | проверить любой запрос через `pipeline.py` |
 | Обучение с нуля | [notebooks/12_kaggle_full_run.ipynb](notebooks/12_kaggle_full_run.ipynb) | заново обучить компоненты и повторить замер (2×T4, ~20–25 минут) |
 | Исполненный прогон | [experiments/15_full_run.ipynb](experiments/15_full_run.ipynb) | посмотреть результаты обучения и 14 запросов без запуска |
