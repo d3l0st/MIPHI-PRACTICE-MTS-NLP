@@ -37,7 +37,7 @@ intent и sentiment в таблице — из экспериментов `03_in
 
 **Посмотреть без запуска.** [`experiments/15_full_run.ipynb`](experiments/15_full_run.ipynb) — исполненный полный прогон с выводами: обучение, метрики и 14 запросов в двух режимах — free 12 из 14, controlled 10 из 14; разбор ответов и ошибок — [`docs/demo.md`](docs/demo.md).
 
-**Запустить самому на Kaggle.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций) в двух режимах — **free** и **controlled**. В выводе — сравнение по каждому запросу: free 12 из 14, controlled 10 из 14 (на 350: 134 верных против 150); разбор — [`docs/demo.md`](docs/demo.md). Нужны датасет [`dist/final_data`](dist/final_data), 2×T4 и Internet ON; занимает ~20–25 минут. Чекпоинты не нужны — всё в одном ноутбуке. Streamlit-версия — [`notebooks/15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb): после обучения поднимает `app.py` и отдаёт ссылку через cloudflared; режим выбирается переменной `MODE` (`"free"` или `"controlled"`), для показа двух режимов ноутбук запускается дважды.
+**Запустить самому на Kaggle.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций) в двух режимах — **free** и **controlled**. В выводе — сравнение по каждому запросу: free 12 из 14, controlled 10 из 14 (на 350: 134 верных против 150); разбор — [`docs/demo.md`](docs/demo.md). Нужны датасет [`dist/final_data`](dist/final_data), 2×T4 и Internet ON; занимает ~20–25 минут. Чекпоинты не нужны — всё в одном ноутбуке. Демо по готовым весам — [`notebooks/15_kaggle_demo.ipynb`](notebooks/15_kaggle_demo.ipynb): загружает чекпоинты с Hugging Face и проверяет любой запрос через `pipeline.py` без обучения, Gradio и Streamlit; режим выбирается переменной `MODE` (`"free"` или `"controlled"`). Веса лежат на Hugging Face: [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice).
 
 **Запустить локально.** `notebooks/10_train_full.ipynb` (~12 минут на T4; на CPU около часа) → `notebooks/11_inference_demo.ipynb` (10 примеров, включая две провокации) → `streamlit run app.py` (free; controlled — `TELECOM_GENERATION_MODE=controlled streamlit run app.py`). Подробности — в разделе [Быстрый старт](#быстрый-старт).
 
@@ -123,7 +123,7 @@ streamlit run app.py
 TELECOM_GENERATION_MODE=controlled streamlit run app.py
 ```
 
-Нужны CUDA (~8 ГБ VRAM) и `transformers>=5.6.1` (уже в `requirements.txt`); по умолчанию режим `free`. В ноутбуках Kaggle режим выбирается переменной `MODE` (`15_kaggle_streamlit`) или вторым блоком демо (`12_kaggle_full_run`). Подробности — [`docs/controlled_rag.md`](docs/controlled_rag.md).
+Нужны CUDA (~8 ГБ VRAM) и `transformers>=5.6.1` (уже в `requirements.txt`); по умолчанию режим `free`. В ноутбуках Kaggle режим выбирается переменной `MODE` (`15_kaggle_demo`) или вторым блоком демо (`12_kaggle_full_run`). Подробности — [`docs/controlled_rag.md`](docs/controlled_rag.md).
 
 ### Сколько видеокарт и какой генератор
 
@@ -165,7 +165,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 
 | путь | за что отвечает | подробнее |
 |---|---|---|
-| [`notebooks/`](notebooks/) | сценарии запуска: обучение, демо, полный прогон, Streamlit | таблица ниже |
+| [`notebooks/`](notebooks/) | сценарии запуска: обучение, демо, полный прогон, демо по готовым весам | таблица ниже |
 | [`experiments/`](experiments/) | 15 исполненных ноутбуков: EDA и обзор данных, 11 гипотез и сравнений, замер финальной схемы, полный прогон | [Что проверяли](#что-проверяли), карта экспериментов в [`docs/team_decisions.md`](docs/team_decisions.md) |
 | [`pipeline.py`](pipeline.py) | `TicketTriage`: классификация → статьи подтипа → черновик/отказ; используется `app.py` | [`docs/architecture.md`](docs/architecture.md) |
 | [`ner_rules.py`](ner_rules.py) | извлечение сущностей правилами, без зависимостей | [`docs/results_final.md`](docs/results_final.md), пункт 2 |
@@ -179,16 +179,16 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`data/labeling/`](data/labeling/) | пул и батчи для разметки | [`docs/labeling_protocol.md`](docs/labeling_protocol.md) |
 | [`src/tmlib/`](src/tmlib/) | исследовательский код: сборка корпуса, разметка, правила | — |
 | [`docs/`](docs/) | архитектура, решения команды, результаты, пункты 3–4, демо, разметка, controlled | [Документация](#документация) |
-| [`dist/final_data/`](dist/final_data/) | один пакет для Kaggle: данные, модули, ноутбуки 10/11/12/15 | [Демонстрация](#демонстрация) |
+| [`dist/final_data/`](dist/final_data/) | один пакет для Kaggle: данные, модули, ноутбуки 10/11/12/15, requirements | [Демонстрация](#демонстрация) |
 
 Ноутбуки:
 
 | ноутбук | что делает |
 |---|---|
-| [`10_train_full.ipynb`](notebooks/10_train_full.ipynb) | обучение всех компонентов, контрольные суммы, метрики |
+| [`10_train_full.ipynb`](notebooks/10_train_full.ipynb) | обучение всех компонентов, контрольные суммы, метрики; выводы последнего прогона сохранены |
 | [`11_inference_demo.ipynb`](notebooks/11_inference_demo.ipynb) | проверка чекпоинтов, 10 примеров, отказ |
 | [`12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) | всё в одном для Kaggle: обучение, метрики, 14 запросов в двух режимах |
-| [`15_kaggle_streamlit.ipynb`](notebooks/15_kaggle_streamlit.ipynb) | обучение и метрики плюс Streamlit через туннель cloudflared; режим выбирается `MODE` |
+| [`15_kaggle_demo.ipynb`](notebooks/15_kaggle_demo.ipynb) | демо без обучения: загрузка весов с Hugging Face и проверка любого запроса через `pipeline.py`; режим выбирается `MODE` |
 
 Что генерируется при обучении и в git не попадает: `checkpoints/` с весами, `metrics.json`, `model_origin.json` (sha256 чекпоинтов) и `gold_predictions.csv` для parity-проверки.
 
@@ -197,7 +197,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | папка | что это | выводы сохранены |
 |---|---|---|
 | `experiments/` | исполненные прогоны гипотез, замеры, сравнения | да, у всех 15 |
-| `notebooks/` | сценарии запуска: обучение, демо, замер, полный прогон на Kaggle | нет — их запускают заново |
+| `notebooks/` | сценарии запуска: обучение, демо, замер, полный прогон на Kaggle | нет, кроме `10_train_full.ipynb`: у него сохранены выводы последнего прогона |
 
 ## Данные и разметка
 
@@ -257,4 +257,4 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 
 ## Чекпоинты
 
-Веса в репозиторий не коммитятся: два DistilBERT, реранкер и квантованный Qwen занимают больше гигабайта. Они воспроизводятся ноутбуком `10_train_full` за 12 минут; для раздачи — Hugging Face Hub или Kaggle-датасет.
+Обучаемые веса в репозиторий не коммитятся: два DistilBERT и два joblib выложены на Hugging Face — [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice). Их воспроизводит ноутбук `10_train_full` за 12 минут. Генератор Qwen2.5 и реранкер bge-reranker-base отдельно не выкладываются: это публичные базовые модели, они скачиваются при запуске.

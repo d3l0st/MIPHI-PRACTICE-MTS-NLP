@@ -4,7 +4,7 @@
 
 - **Исполненный прогон:** [`experiments/15_full_run.ipynb`](../experiments/15_full_run.ipynb) — обучение, метрики и 14 запросов в free и controlled; ниже разобраны именно его ответы.
 - **Два режима в одном сценарии:** [`notebooks/12_kaggle_full_run.ipynb`](../notebooks/12_kaggle_full_run.ipynb) — 24 ячейки: обучение, метрики, free-демо, выгрузка 3B, загрузка Qwen3.5-4B, controlled-демо, сравнение.
-- **Streamlit через cloudflared:** [`notebooks/15_kaggle_streamlit.ipynb`](../notebooks/15_kaggle_streamlit.ipynb), режим задаётся `MODE = "free"` / `"controlled"`.
+- **Демо по готовым весам:** [`notebooks/15_kaggle_demo.ipynb`](../notebooks/15_kaggle_demo.ipynb) — загрузка чекпоинтов с Hugging Face и проверка любого запроса через `pipeline.py`; режим задаётся `MODE = "free"` / `"controlled"`, обучение и приложение не запускаются. Веса: [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice).
 - **Локально:** `notebooks/10_train_full.ipynb` (~12 минут на T4) → `notebooks/11_inference_demo.ipynb` (10 примеров) → `streamlit run app.py`; controlled — `TELECOM_GENERATION_MODE=controlled streamlit run app.py`.
 
 ## Как устроен сценарий
