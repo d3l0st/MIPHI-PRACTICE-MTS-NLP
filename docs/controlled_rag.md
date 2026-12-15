@@ -49,7 +49,7 @@ Controlled уменьшает медианную задержку на 52.9% (2.
 
 ## Воспроизведение
 
-Агрегаты — [`controlled_rag_test.json`](controlled_rag_test.json). Код режима — `controlled_rag.py`, `rag_policy.py`; проверки — `tests/test_rag_policy.py`, `tests/test_controlled_rag.py`; демо — `notebooks/12_kaggle_full_run.ipynb` и `notebooks/15_kaggle_demo.ipynb`.
+Агрегаты — [`controlled_rag_test.json`](controlled_rag_test.json). Код режима — `controlled_rag.py`, `rag_policy.py`; проверки — `tests/test_rag_policy.py`, `tests/test_controlled_rag.py`; демо — `notebooks/12_kaggle_full_run.ipynb` и `notebooks/kaggle_demo.ipynb`.
 
 ## Запуск
 
@@ -68,7 +68,7 @@ TELECOM_GENERATION_MODE=controlled streamlit run app.py
 Доступен:
 
 - `app.py`: `TELECOM_GENERATION_MODE=controlled streamlit run app.py`;
-- `notebooks/15_kaggle_demo.ipynb`: переменная `MODE = "controlled"` (загрузка готовых весов с Hugging Face);
+- `notebooks/kaggle_demo.ipynb`: переменная `MODE = "controlled"` (загрузка готовых весов с Hugging Face);
 - `notebooks/12_kaggle_full_run.ipynb`: второй блок демо (14 запросов в обоих режимах).
 
 Тесты `tests/test_rag_policy.py` и `tests/test_controlled_rag.py` проходят; `requirements.txt` требует `transformers>=5.6.1`. Исходный пайплайн не заменяется.

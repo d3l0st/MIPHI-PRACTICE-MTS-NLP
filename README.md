@@ -2,9 +2,19 @@
 
 Ассистент оператора связи: по обращению клиента определяет тему и подтип, извлекает сущности, оценивает тональность и срочность, находит статью базы знаний и готовит черновик ответа — либо отказывается, если подходящей инструкции нет.
 
+## Быстрые ссылки
+
+| Что | Где | Зачем |
+|---|---|---|
+| Готовые веса | [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice) | запустить демо без обучения |
+| Датасет для Kaggle | [final-data](https://www.kaggle.com/datasets/ekrusakov/final-data) | код, данные и ноутбуки для Kaggle |
+| Демо без обучения | [notebooks/kaggle_demo.ipynb](notebooks/kaggle_demo.ipynb) | проверить любой запрос через `pipeline.py` |
+| Обучение с нуля | [notebooks/12_kaggle_full_run.ipynb](notebooks/12_kaggle_full_run.ipynb) | заново обучить компоненты и повторить замер (2×T4, ~20–25 минут) |
+| Исполненный прогон | [experiments/15_full_run.ipynb](experiments/15_full_run.ipynb) | посмотреть результаты обучения и 14 запросов без запуска |
+
 **Оглавление:** [Результаты](#результаты) · [Демонстрация](#демонстрация) · [Как это устроено](#как-это-устроено) · [Режимы генерации](#режимы-генерации) · [Быстрый старт](#быстрый-старт) · [Структура репозитория](#структура-репозитория) · [Данные и разметка](#данные-и-разметка) · [Что проверяли](#что-проверяли) · [Ограничения](#ограничения) · [Документация](#документация) · [Чекпоинты](#чекпоинты)
 
-Датасет: [`talkmap/telecom-conversation-corpus`](https://huggingface.co/datasets/talkmap/telecom-conversation-corpus) — 228 414 диалогов, 3 726 699 реплик, сентябрь–декабрь 2023, английский, синтетический.
+Исходный корпус: [`talkmap/telecom-conversation-corpus`](https://huggingface.co/datasets/talkmap/telecom-conversation-corpus) — 228 414 диалогов, 3 726 699 реплик, сентябрь–декабрь 2023, английский, синтетический.
 
 > Подробное описание архитектуры — [`docs/architecture.md`](docs/architecture.md), решения команды — [`docs/team_decisions.md`](docs/team_decisions.md), все цифры с оговорками — [`docs/results_final.md`](docs/results_final.md), протокол разметки — [`docs/labeling_protocol.md`](docs/labeling_protocol.md).
 
@@ -35,9 +45,11 @@ intent и sentiment в таблице — из экспериментов `03_in
 
 ## Демонстрация
 
-**Посмотреть без запуска.** [`experiments/15_full_run.ipynb`](experiments/15_full_run.ipynb) — исполненный полный прогон с выводами: обучение, метрики и 14 запросов в двух режимах — free 12 из 14, controlled 10 из 14; разбор ответов и ошибок — [`docs/demo.md`](docs/demo.md).
+**Смотреть результат без запуска.** [`experiments/15_full_run.ipynb`](experiments/15_full_run.ipynb) — это записанный прогон, а не ноутбук для запуска: обучение, метрики и 14 запросов в двух режимах. Free — 12 из 14, controlled — 10 из 14; разбор ответов и ошибок — [`docs/demo.md`](docs/demo.md).
 
-**Запустить самому на Kaggle.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций) в двух режимах — **free** и **controlled**. В выводе — сравнение по каждому запросу: free 12 из 14, controlled 10 из 14 (на 350: 134 верных против 150); разбор — [`docs/demo.md`](docs/demo.md). Нужны датасет [final-data](https://www.kaggle.com/datasets/ekrusakov/final-data) (в репозитории — [`dist/final_data`](dist/final_data)), 2×T4 и Internet ON; занимает ~20–25 минут. Чекпоинты не нужны — всё в одном ноутбуке. Демо по готовым весам — [`notebooks/15_kaggle_demo.ipynb`](notebooks/15_kaggle_demo.ipynb): загружает чекпоинты с Hugging Face и проверяет любой запрос через `pipeline.py` без обучения, Gradio и Streamlit; режим выбирается переменной `MODE` (`"free"` или `"controlled"`). Веса лежат на Hugging Face: [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice).
+**Проверить любой запрос без обучения.** [`notebooks/kaggle_demo.ipynb`](notebooks/kaggle_demo.ipynb) — рабочий ноутбук: загружает готовые веса с Hugging Face и прогоняет запрос через `pipeline.py`. Здесь нет обучения, Gradio и Streamlit. Нужны датасет [final-data](https://www.kaggle.com/datasets/ekrusakov/final-data), GPU T4 и Internet ON. Режим выбирается переменной `MODE` (`"free"` или `"controlled"`). Веса: [team_44_miphi_practice](https://huggingface.co/d3l0st/team_44_miphi_practice).
+
+**Обучить всё заново и повторить замер.** [`notebooks/12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) — один ноутбук: обучает intent, sentiment, sub-intent и urgency, считает метрики и прогоняет 14 запросов (9 обычных и 5 провокаций) в двух режимах — **free** и **controlled**. В выводе — сравнение по каждому запросу: free 12 из 14, controlled 10 из 14 (на 350: 134 верных против 150); разбор — [`docs/demo.md`](docs/demo.md). Нужны тот же датасет, 2×T4 и Internet ON; занимает ~20–25 минут. Чекпоинты не нужны — всё в одном ноутбуке.
 
 **Запустить локально.** `notebooks/10_train_full.ipynb` (~12 минут на T4; на CPU около часа) → `notebooks/11_inference_demo.ipynb` (10 примеров, включая две провокации) → `streamlit run app.py` (free; controlled — `TELECOM_GENERATION_MODE=controlled streamlit run app.py`). Подробности — в разделе [Быстрый старт](#быстрый-старт).
 
@@ -123,7 +135,7 @@ streamlit run app.py
 TELECOM_GENERATION_MODE=controlled streamlit run app.py
 ```
 
-Нужны CUDA (~8 ГБ VRAM) и `transformers>=5.6.1` (уже в `requirements.txt`); по умолчанию режим `free`. В ноутбуках Kaggle режим выбирается переменной `MODE` (`15_kaggle_demo`) или вторым блоком демо (`12_kaggle_full_run`). Подробности — [`docs/controlled_rag.md`](docs/controlled_rag.md).
+Нужны CUDA (~8 ГБ VRAM) и `transformers>=5.6.1` (уже в `requirements.txt`); по умолчанию режим `free`. В ноутбуке `kaggle_demo` режим задаёт переменная `MODE`, в `12_kaggle_full_run` — второй блок демо. Подробности — [`docs/controlled_rag.md`](docs/controlled_rag.md).
 
 ### Сколько видеокарт и какой генератор
 
@@ -188,7 +200,7 @@ export TELECOM_CHECKPOINTS=/path/to/checkpoints
 | [`10_train_full.ipynb`](notebooks/10_train_full.ipynb) | обучение всех компонентов, контрольные суммы, метрики; выводы последнего прогона сохранены |
 | [`11_inference_demo.ipynb`](notebooks/11_inference_demo.ipynb) | проверка чекпоинтов, 10 примеров, отказ |
 | [`12_kaggle_full_run.ipynb`](notebooks/12_kaggle_full_run.ipynb) | всё в одном для Kaggle: обучение, метрики, 14 запросов в двух режимах |
-| [`15_kaggle_demo.ipynb`](notebooks/15_kaggle_demo.ipynb) | демо без обучения: загрузка весов с Hugging Face и проверка любого запроса через `pipeline.py`; режим выбирается `MODE` |
+| [`kaggle_demo.ipynb`](notebooks/kaggle_demo.ipynb) | демо без обучения: загрузка весов с Hugging Face и проверка любого запроса через `pipeline.py`; режим выбирается `MODE` |
 
 Что генерируется при обучении и в git не попадает: `checkpoints/` с весами, `metrics.json`, `model_origin.json` (sha256 чекпоинтов) и `gold_predictions.csv` для parity-проверки.
 
